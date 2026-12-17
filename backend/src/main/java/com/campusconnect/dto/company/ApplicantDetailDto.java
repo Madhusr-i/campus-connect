@@ -1,0 +1,50 @@
+package com.campusconnect.dto.company;
+
+import com.campusconnect.dto.application.ApplicationTimelineItemDto;
+import com.campusconnect.dto.student.CertificateDto;
+import com.campusconnect.dto.student.StudentSkillDto;
+import com.campusconnect.enums.ApplicationStatus;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+
+public record ApplicantDetailDto(
+        Long applicationId,
+        Long jobId,
+        String jobTitle,
+        Long studentProfileId,
+        String fullName,
+        String username,
+        String email,
+        String phone,
+        String collegeName,
+        String degree,
+        String branch,
+        Integer graduationYear,
+        BigDecimal cgpa,
+        boolean hasExperience,
+        BigDecimal yearsOfExperience,
+        String previousJobTitle,
+        String previousCompany,
+        String experienceSummary,
+        String linkedinUrl,
+        String githubUrl,
+        String portfolioUrl,
+        String photoUrl,
+        int matchPercentage,
+        String matchExplanation,
+        int resumeScore,
+        int placementReadinessScore,
+        ApplicationStatus status,
+        String coverNote,
+        String recruiterNotes,
+        Long resumeId,
+        String resumeFileName,
+        String resumeDownloadUrl,
+        List<StudentSkillDto> skills,
+        List<CertificateDto> certificates,
+        List<ApplicationTimelineItemDto> timeline,
+        Instant appliedAt,
+        Instant updatedAt
+) {}

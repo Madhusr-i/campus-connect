@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post a Job – CampusConnect</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="../../assets/css/main.css" />
+  <style>
+    .skill-tag { display:inline-flex; align-items:center; gap:4px; background:#e9ecef; border-radius:20px; padding:3px 10px; font-size:.85rem; margin:2px; }
+    .skill-tag .remove-skill { cursor:pointer; color:#6c757d; font-size:.8rem; }
+    .skill-tag .remove-skill:hover { color:#dc3545; }
+    #skillSuggestions { border:1px solid #dee2e6; border-radius:4px; max-height:150px; overflow-y:auto; background:#fff; }
+    #skillSuggestions .suggestion-item { padding:8px 12px; cursor:pointer; }
+    #skillSuggestions .suggestion-item:hover { background:#f8f9fa; }
+  </style>
+</head>
+<body>
+<div class="d-flex" id="wrapper">
+  <!-- Sidebar -->
+  <nav class="sidebar bg-dark text-white d-flex flex-column p-3" style="min-width:220px;min-height:100vh;">
+    <div class="mb-4">
+      <span class="fs-5 fw-bold"><i class="fa-solid fa-building me-2 text-primary"></i>CampusConnect</span>
+    </div>
+    <ul class="nav flex-column gap-1 flex-grow-1">
+      <li class="nav-item"><a href="dashboard.html" class="nav-link text-white"><i class="fa-solid fa-gauge me-2"></i>Dashboard</a></li>
+      <li class="nav-item"><a href="profile.html" class="nav-link text-white"><i class="fa-solid fa-id-card me-2"></i>Profile</a></li>
+      <li class="nav-item"><a href="post-job.html" class="nav-link text-white active"><i class="fa-solid fa-plus-circle me-2"></i>Post Job</a></li>
+      <li class="nav-item"><a href="applicants.html" class="nav-link text-white"><i class="fa-solid fa-users me-2"></i>Applicants</a></li>
+      <li class="nav-item"><a href="interviews.html" class="nav-link text-white"><i class="fa-solid fa-calendar-check me-2"></i>Interviews</a></li>
+    </ul>
+    <div>
+      <button class="btn btn-outline-danger w-100" id="logoutBtn"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="flex-grow-1 p-4 bg-light">
+    <h2 class="mb-4">Post a Job</h2>
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <form id="jobForm" novalidate>
+          <div class="row g-3">
+            <!-- Title -->
+            <div class="col-12">
+              <label class="form-label fw-semibold">Job Title <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="title" required placeholder="e.g. Software Engineer Intern" />
+              <div class="invalid-feedback">Job title is required.</div>
+            </div>
+
+            <!-- Description -->
+            <div class="col-12">
+              <label class="form-label fw-semibold">Job Description <span class="text-danger">*</span> <small class="text-muted">(min 50 chars)</small></label>
+              <textarea class="form-control" id="description" rows="6" required placeholder="Describe the role, responsibilities, and what you're looking for..."></textarea>
+              <div class="invalid-feedback">Description must be at least 50 characters.</div>
+              <div class="form-text" id="descCount">0 / 50+ characters</div>
+            </div>
+
+            <!-- Role & Job Type -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Role Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="roleName" required placeholder="e.g. Backend Engineer" />
+              <div class="invalid-feedback">Please enter a role name.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Job Type <span class="text-danger">*</span></label>
+              <select class="form-select" id="jobType" required>
+                <option value="">Select job type</option>
+                <option value="FULL_TIME">Full Time</option>
+                <option value="INTERNSHIP">Internship</option>
+                <option value="PART_TIME">Part Time</option>
+                <option value="CONTRACT">Contract</option>
+              </select>
+              <div class="invalid-feedback">Please select a job type.</div>
+            </div>
+
+            <!-- Location & Openings -->
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Location <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="location" required placeholder="e.g. Bengaluru, India" />
+            </div>
+            <div class="col-md-5">
+              <label class="form-label fw-semibold">Salary Package</label>
+              <input type="text" class="form-control" id="salaryPackage" placeholder="e.g. 8 - 12 LPA" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Openings</label>
+              <input type="number" class="form-control" id="openingsCount" min="1" value="1" />
+            </div>
+
+            <!-- Skills -->
+            <div class="col-12">
+              <label class="form-label fw-semibold">Required Skills</label>
+              <div id="skillTags" class="mb-2 d-flex flex-wrap"></div>
+              <div class="position-relative">
+                <input type="text" class="form-control" id="skillInput" placeholder="Type to search skills..." autocomplete="off" />
+                <div id="skillSuggestions" class="position-absolute w-100 d-none" style="z-index:100;"></div>
+              </div>
+            </div>
+
+            <!-- CGPA -->
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Min CGPA (0–10)</label>
+              <input type="number" class="form-control" id="minCgpa" min="0" max="10" step="0.1" placeholder="e.g. 7.0" />
+            </div>
+
+            <!-- Experience -->
+            <div class="col-md-4">
+              <div class="form-check mt-4">
+                <input class="form-check-input" type="checkbox" id="experienceRequired" />
+                <label class="form-check-label fw-semibold" for="experienceRequired">Experience Required</label>
+              </div>
+            </div>
+            <div class="col-md-4" id="minExpGroup" style="display:none;">
+              <label class="form-label fw-semibold">Min Experience (years)</label>
+              <input type="number" class="form-control" id="minExperience" min="0" step="0.5" />
+            </div>
+
+            <!-- Eligibility Notes -->
+            <div class="col-12">
+              <label class="form-label fw-semibold">Eligibility Notes</label>
+              <textarea class="form-control" id="eligibilityNotes" rows="2" placeholder="Any additional eligibility criteria..."></textarea>
+            </div>
+
+            <!-- Deadline -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Application Deadline</label>
+              <input type="date" class="form-control" id="applicationDeadline" />
+            </div>
+
+            <!-- Submit -->
+            <div class="col-12 d-flex justify-content-end gap-2">
+              <a href="dashboard.html" class="btn btn-secondary">Cancel</a>
+              <button type="submit" class="btn btn-primary px-4">
+                <i class="fa-solid fa-paper-plane me-2"></i>Submit Job
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+  <div id="toast" class="toast align-items-center border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body" id="toastMsg"></div>
+      <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script>
+  requireAuth('COMPANY');
+
+  const toastEl = document.getElementById('toast');
+  const toastBS = new bootstrap.Toast(toastEl);
+  function showToast(msg, type='success') {
+    document.getElementById('toastMsg').textContent = msg;
+    toastEl.className = `toast align-items-center text-bg-${type} border-0`;
+    toastBS.show();
+  }
+
+  document.getElementById('logoutBtn').addEventListener('click', logout);
+
+  // Description char count
+  document.getElementById('description').addEventListener('input', function() {
+    document.getElementById('descCount').textContent = `${this.value.length} / 50+ characters`;
+  });
+
+  // Experience toggle
+  document.getElementById('experienceRequired').addEventListener('change', function() {
+    document.getElementById('minExpGroup').style.display = this.checked ? '' : 'none';
+  });
+
+  // Skills tag input
+  const selectedSkills = [];
+  let skillTimeout;
+
+  document.getElementById('skillInput').addEventListener('input', function() {
+    clearTimeout(skillTimeout);
+    const q = this.value.trim();
+    if (!q) { document.getElementById('skillSuggestions').classList.add('d-none'); return; }
+    skillTimeout = setTimeout(async () => {
+      try {
+        const data = await api.get(`/api/skills?q=${encodeURIComponent(q)}`);
+        const suggestions = document.getElementById('skillSuggestions');
+        const list = Array.isArray(data) ? data : (data.content || []);
+        if (list.length === 0) { suggestions.classList.add('d-none'); return; }
+        suggestions.innerHTML = list.map(s =>
+          `<div class="suggestion-item" data-name="${s.name || s}">${s.name || s}</div>`
+        ).join('');
+        suggestions.classList.remove('d-none');
+        suggestions.querySelectorAll('.suggestion-item').forEach(item => {
+          item.addEventListener('click', () => addSkill(item.dataset.name));
+        });
+      } catch {}
+    }, 300);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#skillInput') && !e.target.closest('#skillSuggestions')) {
+      document.getElementById('skillSuggestions').classList.add('d-none');
+    }
+  });
+
+  document.getElementById('skillInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const val = document.getElementById('skillInput').value.trim();
+      if (val) addSkill(val);
+    }
+  });
+
+  function addSkill(name) {
+    if (!name || selectedSkills.includes(name)) return;
+    selectedSkills.push(name);
+    renderSkillTags();
+    document.getElementById('skillInput').value = '';
+    document.getElementById('skillSuggestions').classList.add('d-none');
+  }
+
+  function removeSkill(name) {
+    const idx = selectedSkills.indexOf(name);
+    if (idx > -1) selectedSkills.splice(idx, 1);
+    renderSkillTags();
+  }
+
+  function renderSkillTags() {
+    document.getElementById('skillTags').innerHTML = selectedSkills.map(s =>
+      `<span class="skill-tag">${s} <span class="remove-skill" onclick="removeSkill('${s}')">×</span></span>`
+    ).join('');
+  }
+
+  // Form submit
+  document.getElementById('jobForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    form.classList.add('was-validated');
+
+    const title = document.getElementById('title').value.trim();
+    const roleName = document.getElementById('roleName').value.trim();
+    const description = document.getElementById('description').value.trim();
+    const location = document.getElementById('location').value.trim();
+
+    if (!title || !roleName || !location) return;
+    if (description.length < 50) {
+      document.getElementById('description').setCustomValidity('Too short');
+      return;
+    } else {
+      document.getElementById('description').setCustomValidity('');
+    }
+    if (selectedSkills.length === 0) {
+      showToast('Please add at least one required skill', 'warning');
+      return;
+    }
+
+    const payload = {
+      title,
+      roleName,
+      description,
+      requiredSkills: selectedSkills.join(', '),
+      salaryPackage: document.getElementById('salaryPackage').value.trim() || null,
+      location,
+      jobType: document.getElementById('jobType').value || 'FULL_TIME',
+      eligibilityCriteria: document.getElementById('eligibilityNotes').value.trim() || null,
+      minCgpa: document.getElementById('minCgpa').value ? parseFloat(document.getElementById('minCgpa').value) : null,
+      experienceRequired: document.getElementById('experienceRequired').checked,
+      minExperienceYears: document.getElementById('experienceRequired').checked && document.getElementById('minExperience').value
+        ? parseFloat(document.getElementById('minExperience').value) : 0,
+      applicationDeadline: document.getElementById('applicationDeadline').value || null,
+      openingsCount: document.getElementById('openingsCount').value ? parseInt(document.getElementById('openingsCount').value) : 1
+    };
+
+    try {
+      await api.post('/api/company/jobs', payload);
+      showToast('Job submitted for admin approval!');
+      setTimeout(() => window.location.href = 'dashboard.html', 2000);
+    } catch (err) {
+      showToast(err.message || 'Failed to post job', 'danger');
+    }
+  });
+</script>
+</body>
+</html>

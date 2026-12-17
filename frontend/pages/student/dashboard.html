@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard – CampusConnect</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="../../assets/css/main.css" />
+  <style>
+    body { background: #f4f6fb; }
+    .sidebar { width: 240px; min-height: 100vh; background: #1e1b4b; position: fixed; top: 0; left: 0; z-index: 100; }
+    .sidebar .brand { padding: 24px 20px 16px; font-size: 1.2rem; font-weight: 700; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .sidebar .nav-link { color: rgba(255,255,255,0.75); padding: 10px 20px; border-radius: 0; display: flex; align-items: center; gap: 10px; }
+    .sidebar .nav-link:hover, .sidebar .nav-link.active { color: #fff; background: rgba(255,255,255,0.1); }
+    .sidebar .nav-link i { width: 20px; text-align: center; }
+    .main-content { margin-left: 240px; padding: 32px; }
+    .stat-card { border: none; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+    /* Circular progress */
+    .circle-wrap { width: 140px; height: 140px; position: relative; margin: 0 auto; }
+    .circle-wrap svg { transform: rotate(-90deg); }
+    .circle-bg { fill: none; stroke: #e9ecef; stroke-width: 10; }
+    .circle-fill { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+    .circle-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; }
+    .progress-bar-custom { height: 10px; border-radius: 6px; background: linear-gradient(90deg,#4f46e5,#7c3aed); }
+    .notif-item { border-left: 3px solid #4f46e5; padding: 8px 12px; margin-bottom: 8px; background: #fff; border-radius: 4px; font-size: .9rem; }
+    .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; }
+  </style>
+</head>
+<body>
+<!-- Sidebar -->
+<nav class="sidebar d-flex flex-column">
+  <div class="brand"><i class="fa-solid fa-graduation-cap me-2"></i>CampusConnect</div>
+  <ul class="nav flex-column mt-2">
+    <li class="nav-item"><a class="nav-link active" href="dashboard.html"><i class="fa fa-gauge"></i>Dashboard</a></li>
+    <li class="nav-item"><a class="nav-link" href="profile.html"><i class="fa fa-user"></i>Profile</a></li>
+    <li class="nav-item"><a class="nav-link" href="jobs.html"><i class="fa fa-briefcase"></i>Jobs</a></li>
+    <li class="nav-item"><a class="nav-link" href="applications.html"><i class="fa fa-file-alt"></i>My Applications</a></li>
+    <li class="nav-item"><a class="nav-link" href="bookmarks.html"><i class="fa fa-bookmark"></i>Bookmarks</a></li>
+    <li class="nav-item"><a class="nav-link" href="interviews.html"><i class="fa fa-calendar-check"></i>Interviews</a></li>
+    <li class="nav-item"><a class="nav-link" href="feedback.html"><i class="fa fa-comment-dots"></i>Feedback</a></li>
+    <li class="nav-item mt-auto"><a class="nav-link text-danger" href="#" id="logoutBtn"><i class="fa fa-sign-out-alt"></i>Logout</a></li>
+  </ul>
+</nav>
+
+<!-- Main Content -->
+<div class="main-content">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="mb-0 fw-bold">Dashboard</h4>
+      <small class="text-muted">Welcome back, <span id="userName">Student</span>!</small>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="jobs.html" class="btn btn-primary btn-sm"><i class="fa fa-search me-1"></i>Browse Jobs</a>
+      <a href="profile.html" class="btn btn-outline-primary btn-sm"><i class="fa fa-upload me-1"></i>Upload Resume</a>
+      <a href="applications.html" class="btn btn-outline-secondary btn-sm"><i class="fa fa-file-alt me-1"></i>View Applications</a>
+    </div>
+  </div>
+
+  <!-- Scores Row -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-4">
+      <div class="card stat-card p-4 text-center">
+        <h6 class="text-muted mb-3">Placement Readiness Score</h6>
+        <div class="circle-wrap">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle class="circle-bg" cx="70" cy="70" r="60"/>
+            <circle class="circle-fill" id="readinessCircle" cx="70" cy="70" r="60" stroke-dasharray="376.99" stroke-dashoffset="376.99"/>
+          </svg>
+          <div class="circle-text">
+            <span id="readinessScore" class="fs-3 fw-bold">0</span>
+            <div class="text-muted" style="font-size:.75rem">/ 100</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card stat-card p-4">
+        <h6 class="text-muted mb-2">Profile Completion</h6>
+        <div class="d-flex justify-content-between mb-1"><span id="profilePct">0%</span></div>
+        <div class="progress" style="height:10px;border-radius:6px;">
+          <div class="progress-bar progress-bar-custom" id="profileBar" role="progressbar" style="width:0%"></div>
+        </div>
+        <small class="text-muted mt-2 d-block">Complete your profile to improve job matches</small>
+        <hr/>
+        <h6 class="text-muted mb-2">Resume Score</h6>
+        <div class="progress" style="height:10px;border-radius:6px;">
+          <div class="progress-bar bg-success" id="resumeBar" role="progressbar" style="width:0%"></div>
+        </div>
+        <small class="text-muted mt-1 d-block" id="resumeScoreText">Score: 0</small>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card stat-card p-4 h-100">
+        <h6 class="text-muted mb-3">Quick Actions</h6>
+        <div class="d-grid gap-2">
+          <a href="jobs.html" class="btn btn-primary"><i class="fa fa-search me-2"></i>Browse Jobs</a>
+          <a href="profile.html#resume" class="btn btn-outline-primary"><i class="fa fa-upload me-2"></i>Upload Resume</a>
+          <a href="applications.html" class="btn btn-outline-secondary"><i class="fa fa-list me-2"></i>My Applications</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="row g-4 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card stat-card p-3 text-center">
+        <div class="fs-2 fw-bold text-primary" id="totalApplications">0</div>
+        <div class="text-muted small">Total Applications</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card stat-card p-3 text-center">
+        <div class="fs-2 fw-bold text-warning" id="shortlistedCount">0</div>
+        <div class="text-muted small">Shortlisted</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card stat-card p-3 text-center">
+        <div class="fs-2 fw-bold text-success" id="acceptedCount">0</div>
+        <div class="text-muted small">Accepted</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card stat-card p-3 text-center">
+        <div class="fs-2 fw-bold text-info" id="activeJobsCount">0</div>
+        <div class="text-muted small">Active Jobs</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications -->
+  <div class="card stat-card p-4">
+    <h6 class="fw-bold mb-3"><i class="fa fa-bell me-2 text-warning"></i>Recent Notifications</h6>
+    <div id="notifList"><p class="text-muted">Loading notifications…</p></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container">
+  <div id="toastEl" class="toast align-items-center border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body" id="toastMsg"></div>
+      <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script>
+  requireAuth('STUDENT');
+  const user = getUser();
+  if (user) document.getElementById('userName').textContent = user.firstName || user.username || 'Student';
+
+  document.getElementById('logoutBtn').addEventListener('click', e => { e.preventDefault(); logout(); });
+
+  function showToast(msg, type='success') {
+    const el = document.getElementById('toastEl');
+    el.className = `toast align-items-center border-0 text-bg-${type}`;
+    document.getElementById('toastMsg').textContent = msg;
+    new bootstrap.Toast(el, {delay:3000}).show();
+  }
+
+  function setReadinessCircle(score) {
+    const circle = document.getElementById('readinessCircle');
+    const circumference = 376.99;
+    const offset = circumference - (score / 100) * circumference;
+    circle.style.strokeDashoffset = offset;
+    let color = score < 40 ? '#ef4444' : score <= 70 ? '#f59e0b' : '#22c55e';
+    circle.style.stroke = color;
+    document.getElementById('readinessScore').textContent = score;
+    document.getElementById('readinessScore').style.color = color;
+  }
+
+  async function loadDashboard() {
+    try {
+      const [profile, apps, jobs] = await Promise.all([
+        api.get('/api/student/profile'),
+        api.get('/api/applications/my'),
+        api.get('/api/jobs')
+      ]);
+      setReadinessCircle(profile.placementReadinessScore || 0);
+      const pct = profile.profileCompletion || 0;
+      document.getElementById('profilePct').textContent = pct + '%';
+      document.getElementById('profileBar').style.width = pct + '%';
+      const rs = profile.resumeScore || 0;
+      document.getElementById('resumeBar').style.width = rs + '%';
+      document.getElementById('resumeScoreText').textContent = 'Score: ' + rs + '/100';
+      const appList = Array.isArray(apps) ? apps : [];
+      document.getElementById('totalApplications').textContent = appList.length;
+      document.getElementById('shortlistedCount').textContent = appList.filter(a => a.status === 'SHORTLISTED').length;
+      document.getElementById('acceptedCount').textContent = appList.filter(a => a.status === 'ACCEPTED').length;
+      document.getElementById('activeJobsCount').textContent = Array.isArray(jobs) ? jobs.length : 0;
+    } catch(e) { showToast('Failed to load dashboard data: ' + e.message, 'danger'); }
+  }
+
+  async function loadNotifications() {
+    try {
+      const data = await api.get('/api/notifications');
+      const all = Array.isArray(data) ? data : [];
+      const list = all.filter(n => !n.read).slice(0, 5);
+      const container = document.getElementById('notifList');
+      if (!list.length) { container.innerHTML = '<p class="text-muted">No new notifications.</p>'; return; }
+      container.innerHTML = list.map(n => `
+        <div class="notif-item">
+          <div class="fw-semibold">${n.title || 'Notification'}</div>
+          <div class="text-muted">${n.message || ''}</div>
+          <small class="text-muted">${n.createdAt ? new Date(n.createdAt).toLocaleString() : ''}</small>
+        </div>`).join('');
+    } catch(e) { document.getElementById('notifList').innerHTML = '<p class="text-muted">Could not load notifications.</p>'; }
+  }
+
+  loadDashboard();
+  loadNotifications();
+</script>
+</body>
+</html>

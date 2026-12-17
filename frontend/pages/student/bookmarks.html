@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bookmarks – CampusConnect</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link href="../../assets/css/main.css" rel="stylesheet" />
+</head>
+<body>
+<nav class="sidebar d-flex flex-column p-3">
+  <a class="navbar-brand fw-bold fs-5 text-white mb-4 px-2" href="dashboard.html">
+    <i class="fa-solid fa-graduation-cap me-2"></i>CampusConnect
+  </a>
+  <ul class="nav flex-column flex-grow-1 gap-1">
+    <li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="fa fa-home me-2"></i>Dashboard</a></li>
+    <li class="nav-item"><a class="nav-link" href="profile.html"><i class="fa fa-user me-2"></i>Profile</a></li>
+    <li class="nav-item"><a class="nav-link" href="jobs.html"><i class="fa fa-briefcase me-2"></i>Jobs</a></li>
+    <li class="nav-item"><a class="nav-link" href="applications.html"><i class="fa fa-file-alt me-2"></i>My Applications</a></li>
+    <li class="nav-item"><a class="nav-link active" href="bookmarks.html"><i class="fa fa-bookmark me-2"></i>Bookmarks</a></li>
+    <li class="nav-item"><a class="nav-link" href="interviews.html"><i class="fa fa-calendar me-2"></i>Interviews</a></li>
+    <li class="nav-item"><a class="nav-link" href="feedback.html"><i class="fa fa-comment-dots me-2"></i>Feedback</a></li>
+  </ul>
+  <hr class="border-secondary" />
+  <a class="nav-link text-danger" href="#" id="logoutBtn"><i class="fa fa-sign-out-alt me-2"></i>Logout</a>
+</nav>
+
+<div class="main-content">
+  <h4 class="fw-bold mb-4">Bookmarked Jobs</h4>
+  <div class="row g-3" id="bookmarksGrid">
+    <div class="col-12 text-center py-5 text-muted">Loading...</div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script>
+  requireAuth('STUDENT');
+  document.getElementById('logoutBtn').addEventListener('click', e => { e.preventDefault(); logout(); });
+
+  async function loadBookmarks() {
+    const grid = document.getElementById('bookmarksGrid');
+    try {
+      const jobs = await api.get('/api/student/bookmarks');
+      const list = Array.isArray(jobs) ? jobs : [];
+      if (!list.length) {
+        grid.innerHTML = '<div class="col-12 text-center text-muted py-5">No bookmarked jobs yet. <a href="jobs.html">Browse Jobs</a></div>';
+        return;
+      }
+      grid.innerHTML = list.map(j => `
+        <div class="col-md-6">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                  <a href="job-detail.html?id=${j.id}" class="text-decoration-none"><h5 class="fw-bold text-dark mb-1">${j.title}</h5></a>
+                  <div class="small text-muted">${j.companyName || ''} • ${j.location || ''}</div>
+                </div>
+                <button class="btn btn-sm btn-outline-danger" onclick="removeBookmark(${j.id})" title="Remove Bookmark">
+                  <i class="fa fa-trash"></i>
+                </button>
+              </div>
+              <div class="mt-auto d-flex justify-content-between pt-3">
+                <a href="job-detail.html?id=${j.id}" class="btn btn-sm btn-outline-primary">Details</a>
+                <button class="btn btn-sm ${j.applied ? 'btn-secondary' : 'btn-primary'}" ${j.applied ? 'disabled' : ''} onclick="applyJob(${j.id}, this)">
+                  ${j.applied ? 'Applied' : 'Apply Now'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    } catch (err) {
+      grid.innerHTML = `<div class="col-12 text-center text-danger py-5">${err.message}</div>`;
+    }
+  }
+
+  async function removeBookmark(jobId) {
+    try {
+      await api.post(`/api/student/bookmarks/${jobId}`, {});
+      showToast('info', 'Removed', 'Bookmark removed');
+      loadBookmarks();
+    } catch (err) { showToast('error', 'Error', err.message); }
+  }
+
+  async function applyJob(jobId, btn) {
+    btn.disabled = true;
+    try {
+      await api.post(`/api/jobs/${jobId}/apply`, { coverNote: '' });
+      btn.textContent = 'Applied';
+      btn.className = 'btn btn-sm btn-secondary';
+      showToast('success', 'Applied', 'Application submitted!');
+    } catch (err) {
+      btn.disabled = false;
+      showToast('error', 'Error', err.message);
+    }
+  }
+
+  loadBookmarks();
+</script>
+</body>
+</html>

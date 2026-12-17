@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile – CampusConnect</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="../../assets/css/main.css" />
+  <style>
+    body { background: #f4f6fb; }
+    .sidebar { width: 240px; min-height: 100vh; background: #1e1b4b; position: fixed; top: 0; left: 0; z-index: 100; }
+    .sidebar .brand { padding: 24px 20px 16px; font-size: 1.2rem; font-weight: 700; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .sidebar .nav-link { color: rgba(255,255,255,0.75); padding: 10px 20px; display: flex; align-items: center; gap: 10px; }
+    .sidebar .nav-link:hover, .sidebar .nav-link.active { color: #fff; background: rgba(255,255,255,0.1); }
+    .sidebar .nav-link i { width: 20px; text-align: center; }
+    .main-content { margin-left: 240px; padding: 32px; }
+    .section-card { background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); padding: 24px; margin-bottom: 24px; }
+    .avatar-wrap { position: relative; display: inline-block; }
+    .avatar-img { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid #4f46e5; }
+    .avatar-edit { position: absolute; bottom: 0; right: 0; background: #4f46e5; color: #fff; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: .8rem; }
+    .skill-tag { display: inline-flex; align-items: center; background: #ede9fe; color: #4f46e5; border-radius: 20px; padding: 4px 12px; font-size: .85rem; margin: 4px; gap: 6px; }
+    .skill-tag .remove { cursor: pointer; color: #7c3aed; font-weight: 700; }
+    .autocomplete-list { position: absolute; z-index: 999; background: #fff; border: 1px solid #dee2e6; border-radius: 8px; width: 100%; max-height: 200px; overflow-y: auto; }
+    .autocomplete-item { padding: 8px 14px; cursor: pointer; }
+    .autocomplete-item:hover { background: #f8f9fa; }
+    .cert-row { display: flex; align-items: center; justify-content: space-between; padding: 10px; border: 1px solid #e9ecef; border-radius: 8px; margin-bottom: 8px; }
+    .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; }
+    #skillInput { position: relative; }
+  </style>
+</head>
+<body>
+<nav class="sidebar d-flex flex-column">
+  <div class="brand"><i class="fa-solid fa-graduation-cap me-2"></i>CampusConnect</div>
+  <ul class="nav flex-column mt-2">
+    <li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="fa fa-gauge"></i>Dashboard</a></li>
+    <li class="nav-item"><a class="nav-link active" href="profile.html"><i class="fa fa-user"></i>Profile</a></li>
+    <li class="nav-item"><a class="nav-link" href="jobs.html"><i class="fa fa-briefcase"></i>Jobs</a></li>
+    <li class="nav-item"><a class="nav-link" href="applications.html"><i class="fa fa-file-alt"></i>My Applications</a></li>
+    <li class="nav-item"><a class="nav-link" href="bookmarks.html"><i class="fa fa-bookmark"></i>Bookmarks</a></li>
+    <li class="nav-item"><a class="nav-link" href="interviews.html"><i class="fa fa-calendar-check"></i>Interviews</a></li>
+    <li class="nav-item"><a class="nav-link" href="feedback.html"><i class="fa fa-comment-dots"></i>Feedback</a></li>
+    <li class="nav-item mt-auto"><a class="nav-link text-danger" href="#" id="logoutBtn"><i class="fa fa-sign-out-alt"></i>Logout</a></li>
+  </ul>
+</nav>
+
+<div class="main-content">
+  <h4 class="fw-bold mb-4">My Profile</h4>
+
+  <!-- Photo Upload -->
+  <div class="section-card text-center" id="photoSection">
+    <div class="avatar-wrap mb-3">
+      <img id="photoPreview" src="https://ui-avatars.com/api/?name=Student&background=4f46e5&color=fff&size=100" class="avatar-img" alt="Profile Photo"/>
+      <label class="avatar-edit" for="photoInput"><i class="fa fa-camera"></i></label>
+      <input type="file" id="photoInput" accept="image/*" class="d-none"/>
+    </div>
+    <div><button class="btn btn-primary btn-sm" id="uploadPhotoBtn"><i class="fa fa-upload me-1"></i>Upload Photo</button></div>
+  </div>
+
+  <!-- Personal Info -->
+  <div class="section-card">
+    <h5 class="fw-semibold mb-3"><i class="fa fa-user me-2 text-primary"></i>Personal Information &amp; Links</h5>
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label">First Name</label><input type="text" class="form-control" id="firstName"/></div>
+      <div class="col-md-6"><label class="form-label">Last Name</label><input type="text" class="form-control" id="lastName"/></div>
+      <div class="col-md-6"><label class="form-label">Phone</label><input type="text" class="form-control" id="phone"/></div>
+      <div class="col-md-6"><label class="form-label">LinkedIn URL</label><input type="url" class="form-control" id="linkedinUrl" placeholder="https://linkedin.com/in/..."/></div>
+      <div class="col-md-6"><label class="form-label">GitHub URL</label><input type="url" class="form-control" id="githubUrl" placeholder="https://github.com/..."/></div>
+      <div class="col-md-6"><label class="form-label">Portfolio URL</label><input type="url" class="form-control" id="portfolioUrl" placeholder="https://..."/></div>
+      <div class="col-12"><label class="form-label">Bio / Summary</label><textarea class="form-control" id="bio" rows="2"></textarea></div>
+    </div>
+    <button class="btn btn-primary mt-3" id="savePersonalBtn"><i class="fa fa-save me-1"></i>Save Personal Info</button>
+  </div>
+
+  <!-- Education -->
+  <div class="section-card">
+    <h5 class="fw-semibold mb-3"><i class="fa fa-graduation-cap me-2 text-primary"></i>Education</h5>
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label">Degree</label><input type="text" class="form-control" id="degree" placeholder="e.g. B.Tech"/></div>
+      <div class="col-md-6"><label class="form-label">Branch</label><input type="text" class="form-control" id="branch" placeholder="e.g. Computer Science"/></div>
+      <div class="col-md-6"><label class="form-label">College / Institution</label><input type="text" class="form-control" id="collegeName"/></div>
+      <div class="col-md-3"><label class="form-label">Graduation Year</label><input type="number" class="form-control" id="graduationYear" placeholder="2026"/></div>
+      <div class="col-md-3"><label class="form-label">CGPA (0–10)</label><input type="number" step="0.01" min="0" max="10" class="form-control" id="cgpa" placeholder="8.5"/></div>
+    </div>
+    <button class="btn btn-primary mt-3" id="saveEduBtn"><i class="fa fa-save me-1"></i>Save Education</button>
+  </div>
+
+  <!-- Experience -->
+  <div class="section-card">
+    <h5 class="fw-semibold mb-3"><i class="fa fa-briefcase me-2 text-primary"></i>Experience</h5>
+    <div class="form-check form-switch mb-3">
+      <input class="form-check-input" type="checkbox" id="hasExperience"/>
+      <label class="form-check-label" for="hasExperience">I have work experience</label>
+    </div>
+    <div id="experienceFields" class="row g-3" style="display:none!important">
+      <div class="col-md-4"><label class="form-label">Years of Experience</label><input type="number" step="0.5" class="form-control" id="yearsOfExperience" min="0"/></div>
+      <div class="col-md-4"><label class="form-label">Previous Job Title</label><input type="text" class="form-control" id="previousJobTitle"/></div>
+      <div class="col-md-4"><label class="form-label">Previous Company</label><input type="text" class="form-control" id="previousCompany"/></div>
+      <div class="col-12"><label class="form-label">Experience Summary</label><textarea class="form-control" id="experienceSummary" rows="2"></textarea></div>
+    </div>
+    <button class="btn btn-primary mt-3" id="saveExpBtn"><i class="fa fa-save me-1"></i>Save Experience</button>
+  </div>
+
+  <!-- Skills -->
+  <div class="section-card">
+    <h5 class="fw-semibold mb-3"><i class="fa fa-tags me-2 text-primary"></i>Skills</h5>
+    <div id="skillTags" class="mb-3"></div>
+    <div class="position-relative">
+      <input type="text" class="form-control" id="skillInputBox" placeholder="Type to search and add skills…" autocomplete="off"/>
+      <div class="autocomplete-list d-none" id="skillDropdown"></div>
+    </div>
+  </div>
+
+  <!-- Certificates -->
+  <div class="section-card">
+    <h5 class="fw-semibold mb-3"><i class="fa fa-certificate me-2 text-primary"></i>Certificates</h5>
+    <div id="certList" class="mb-3"></div>
+    <div class="row g-2 align-items-end" id="certForm">
+      <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="certName" placeholder="Certificate Name"/></div>
+      <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="certIssuer" placeholder="Issuer"/></div>
+      <div class="col-md-2"><input type="number" class="form-control form-control-sm" id="certYear" placeholder="Year"/></div>
+      <div class="col-md-3"><input type="url" class="form-control form-control-sm" id="certUrl" placeholder="Credential URL (optional)"/></div>
+      <div class="col-md-1"><button class="btn btn-primary btn-sm w-100" id="addCertBtn"><i class="fa fa-plus"></i></button></div>
+    </div>
+  </div>
+
+  <!-- Resume -->
+  <div class="section-card" id="resume">
+    <h5 class="fw-semibold mb-3"><i class="fa fa-file-pdf me-2 text-primary"></i>Resume</h5>
+    <p class="text-muted mb-2">Current resume: <span id="resumeFilename" class="fw-semibold">None</span></p>
+    <div class="d-flex gap-2 align-items-center flex-wrap">
+      <input type="file" id="resumeInput" accept=".pdf,.doc,.docx" class="form-control" style="max-width:300px"/>
+      <button class="btn btn-primary" id="uploadResumeBtn"><i class="fa fa-upload me-1"></i>Upload Resume</button>
+      <a href="#" class="btn btn-outline-secondary" id="downloadResumeBtn" style="display:none"><i class="fa fa-download me-1"></i>Download Resume</a>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container">
+  <div id="toastEl" class="toast align-items-center border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body" id="toastMsg"></div>
+      <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script>
+  requireAuth('STUDENT');
+  const user = getUser();
+  document.getElementById('logoutBtn').addEventListener('click', e => { e.preventDefault(); logout(); });
+
+  function showToast(msg, type='success') {
+    const el = document.getElementById('toastEl');
+    el.className = `toast align-items-center border-0 text-bg-${type}`;
+    document.getElementById('toastMsg').textContent = msg;
+    new bootstrap.Toast(el, {delay:3500}).show();
+  }
+
+  let studentSkills = [];
+  let certificates = [];
+  let primaryResume = null;
+
+  function buildFullProfilePayload() {
+    const hasExp = document.getElementById('hasExperience').checked;
+    return {
+      firstName: document.getElementById('firstName').value.trim(),
+      lastName: document.getElementById('lastName').value.trim(),
+      phone: document.getElementById('phone').value.trim() || null,
+      bio: document.getElementById('bio').value.trim() || null,
+      linkedinUrl: document.getElementById('linkedinUrl').value.trim() || null,
+      githubUrl: document.getElementById('githubUrl').value.trim() || null,
+      portfolioUrl: document.getElementById('portfolioUrl').value.trim() || null,
+      collegeName: document.getElementById('collegeName').value.trim() || null,
+      degree: document.getElementById('degree').value.trim() || null,
+      branch: document.getElementById('branch').value.trim() || null,
+      graduationYear: parseInt(document.getElementById('graduationYear').value) || null,
+      cgpa: document.getElementById('cgpa').value ? parseFloat(document.getElementById('cgpa').value) : null,
+      hasExperience: hasExp,
+      yearsOfExperience: hasExp && document.getElementById('yearsOfExperience').value ? parseFloat(document.getElementById('yearsOfExperience').value) : 0,
+      previousJobTitle: hasExp ? (document.getElementById('previousJobTitle').value.trim() || null) : null,
+      previousCompany: hasExp ? (document.getElementById('previousCompany').value.trim() || null) : null,
+      experienceSummary: hasExp ? (document.getElementById('experienceSummary').value.trim() || null) : null
+    };
+  }
+
+  // --- Load Profile ---
+  async function loadProfile() {
+    try {
+      const p = await api.get('/api/student/profile');
+      document.getElementById('firstName').value = p.firstName || '';
+      document.getElementById('lastName').value = p.lastName || '';
+      document.getElementById('phone').value = p.phone || '';
+      document.getElementById('bio').value = p.bio || '';
+      document.getElementById('linkedinUrl').value = p.linkedinUrl || '';
+      document.getElementById('githubUrl').value = p.githubUrl || '';
+      document.getElementById('portfolioUrl').value = p.portfolioUrl || '';
+      document.getElementById('degree').value = p.degree || '';
+      document.getElementById('branch').value = p.branch || '';
+      document.getElementById('collegeName').value = p.collegeName || '';
+      document.getElementById('graduationYear').value = p.graduationYear || '';
+      document.getElementById('cgpa').value = p.cgpa ?? '';
+      if (p.hasExperience) {
+        document.getElementById('hasExperience').checked = true;
+        document.getElementById('experienceFields').style.setProperty('display', 'flex', 'important');
+        document.getElementById('yearsOfExperience').value = p.yearsOfExperience ?? '';
+        document.getElementById('previousJobTitle').value = p.previousJobTitle || '';
+        document.getElementById('previousCompany').value = p.previousCompany || '';
+        document.getElementById('experienceSummary').value = p.experienceSummary || '';
+      }
+      studentSkills = p.skills || [];
+      renderSkillTags();
+      certificates = p.certificates || [];
+      renderCerts();
+      const resumes = p.resumes || [];
+      primaryResume = resumes.find(r => r.primaryResume) || resumes[0] || null;
+      if (primaryResume) {
+        document.getElementById('resumeFilename').textContent = primaryResume.fileName;
+        document.getElementById('downloadResumeBtn').style.display = 'inline-flex';
+      }
+      if (p.photoUrl) {
+        document.getElementById('photoPreview').src = p.photoUrl.startsWith('/') ? CONFIG.API_BASE + p.photoUrl : p.photoUrl;
+      }
+    } catch(e) { showToast('Failed to load profile: ' + e.message, 'danger'); }
+  }
+
+  // --- Photo Upload ---
+  document.getElementById('photoInput').addEventListener('change', function() {
+    const file = this.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = e => document.getElementById('photoPreview').src = e.target.result;
+      reader.readAsDataURL(file);
+    }
+  });
+  document.getElementById('uploadPhotoBtn').addEventListener('click', async () => {
+    const file = document.getElementById('photoInput').files[0];
+    if (!file) { showToast('Please select a photo first', 'warning'); return; }
+    try {
+      const fd = new FormData(); fd.append('file', file);
+      await api.upload('/api/student/profile/photo', fd);
+      showToast('Photo uploaded successfully!');
+    } catch(e) { showToast('Failed to upload photo: ' + e.message, 'danger'); }
+  });
+
+  // --- Save Sections ---
+  async function saveProfileSection(msg) {
+    try {
+      await api.put('/api/student/profile', buildFullProfilePayload());
+      showToast(msg);
+    } catch(e) { showToast('Failed: ' + e.message, 'danger'); }
+  }
+  document.getElementById('savePersonalBtn').addEventListener('click', () => saveProfileSection('Personal info saved!'));
+  document.getElementById('saveEduBtn').addEventListener('click', () => saveProfileSection('Education saved!'));
+
+  // --- Experience Toggle ---
+  document.getElementById('hasExperience').addEventListener('change', function() {
+    document.getElementById('experienceFields').style.setProperty('display', this.checked ? 'flex' : 'none', 'important');
+  });
+  document.getElementById('saveExpBtn').addEventListener('click', () => saveProfileSection('Experience saved!'));
+
+  // --- Skills ---
+  function renderSkillTags() {
+    document.getElementById('skillTags').innerHTML = studentSkills.map(s =>
+      `<span class="skill-tag">${s.name}<span class="remove" data-id="${s.id}">×</span></span>`
+    ).join('');
+    document.querySelectorAll('.skill-tag .remove').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.id;
+        try {
+          const updated = await api.del('/api/student/skills/' + id);
+          studentSkills = updated.skills || studentSkills.filter(s => String(s.id) !== String(id));
+          renderSkillTags();
+        } catch(e) { showToast('Failed to remove skill', 'danger'); }
+      });
+    });
+  }
+
+  let skillTimer = null;
+  async function addSkillByName(name) {
+    if (!name || studentSkills.find(sk => sk.name.toLowerCase() === name.toLowerCase())) return;
+    try {
+      const updated = await api.post('/api/student/skills', { name, proficiency: 'INTERMEDIATE', category: 'General' });
+      studentSkills = updated.skills || studentSkills;
+      renderSkillTags();
+      document.getElementById('skillInputBox').value = '';
+      document.getElementById('skillDropdown').classList.add('d-none');
+    } catch(e) { showToast('Failed to add skill: ' + e.message, 'danger'); }
+  }
+
+  document.getElementById('skillInputBox').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addSkillByName(e.target.value.trim());
+    }
+  });
+
+  document.getElementById('skillInputBox').addEventListener('input', function() {
+    clearTimeout(skillTimer);
+    const q = this.value.trim();
+    if (q.length < 1) { document.getElementById('skillDropdown').classList.add('d-none'); return; }
+    skillTimer = setTimeout(async () => {
+      try {
+        const list = await api.get('/api/skills?q=' + encodeURIComponent(q));
+        const dd = document.getElementById('skillDropdown');
+        if (!Array.isArray(list) || !list.length) { dd.classList.add('d-none'); return; }
+        dd.classList.remove('d-none');
+        dd.innerHTML = list.map(name => `<div class="autocomplete-item" data-name="${name}">${name}</div>`).join('');
+        dd.querySelectorAll('.autocomplete-item').forEach(item => {
+          item.addEventListener('click', () => addSkillByName(item.dataset.name));
+        });
+      } catch(e) {}
+    }, 250);
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#skillInputBox') && !e.target.closest('#skillDropdown'))
+      document.getElementById('skillDropdown').classList.add('d-none');
+  });
+
+  // --- Certificates ---
+  function renderCerts() {
+    const container = document.getElementById('certList');
+    if (!certificates.length) { container.innerHTML = '<p class="text-muted">No certificates added.</p>'; return; }
+    container.innerHTML = certificates.map(c => `
+      <div class="cert-row">
+        <div>
+          <strong>${c.title}</strong> — ${c.issuingOrganization || ''} ${c.issueDate ? '(' + c.issueDate + ')' : ''}
+          ${c.credentialUrl ? `<a href="${c.credentialUrl}" target="_blank" class="ms-2"><i class="fa fa-link"></i></a>` : ''}
+        </div>
+        <button class="btn btn-sm btn-outline-danger" onclick="deleteCert('${c.id}')"><i class="fa fa-trash"></i></button>
+      </div>`).join('');
+  }
+
+  document.getElementById('addCertBtn').addEventListener('click', async () => {
+    const title = document.getElementById('certName').value.trim();
+    const issuingOrganization = document.getElementById('certIssuer').value.trim();
+    const year = document.getElementById('certYear').value;
+    const credentialUrl = document.getElementById('certUrl').value.trim();
+    if (!title || !issuingOrganization) { showToast('Certificate name and issuer are required', 'warning'); return; }
+    try {
+      const fd = new FormData();
+      fd.append('title', title);
+      fd.append('issuingOrganization', issuingOrganization);
+      if (year) fd.append('issueDate', `${year}-01-01`);
+      if (credentialUrl) fd.append('credentialUrl', credentialUrl);
+      const updated = await api.upload('/api/student/certificates', fd);
+      certificates = updated.certificates || certificates;
+      renderCerts();
+      ['certName','certIssuer','certYear','certUrl'].forEach(id => document.getElementById(id).value = '');
+      showToast('Certificate added!');
+    } catch(e) { showToast('Failed to add certificate: ' + e.message, 'danger'); }
+  });
+
+  async function deleteCert(id) {
+    try {
+      const updated = await api.del('/api/student/certificates/' + id);
+      certificates = updated.certificates || certificates.filter(c => String(c.id) !== String(id));
+      renderCerts();
+    } catch(e) { showToast('Failed to delete certificate', 'danger'); }
+  }
+
+  // --- Resume ---
+  document.getElementById('uploadResumeBtn').addEventListener('click', async () => {
+    const file = document.getElementById('resumeInput').files[0];
+    if (!file) { showToast('Please select a resume file', 'warning'); return; }
+    try {
+      const fd = new FormData(); fd.append('file', file);
+      const res = await api.upload('/api/student/resumes', fd);
+      primaryResume = res;
+      document.getElementById('resumeFilename').textContent = res.fileName || file.name;
+      document.getElementById('downloadResumeBtn').style.display = 'inline-flex';
+      showToast('Resume uploaded!');
+    } catch(e) { showToast('Failed to upload resume: ' + e.message, 'danger'); }
+  });
+
+  document.getElementById('downloadResumeBtn').addEventListener('click', async (e) => {
+    e.preventDefault();
+    if (!primaryResume) return;
+    try {
+      const blob = await api.download('/api/files/resume/' + primaryResume.id);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = primaryResume.fileName || 'resume.pdf';
+      a.click(); URL.revokeObjectURL(url);
+    } catch(err) { showToast('Failed to download resume: ' + err.message, 'danger'); }
+  });
+
+  loadProfile();
+</script>
+</body>
+</html>

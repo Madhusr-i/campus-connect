@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company Profile – CampusConnect</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="../../assets/css/main.css" />
+</head>
+<body>
+<div class="d-flex" id="wrapper">
+  <!-- Sidebar -->
+  <nav class="sidebar bg-dark text-white d-flex flex-column p-3" style="min-width:220px;min-height:100vh;">
+    <div class="mb-4">
+      <span class="fs-5 fw-bold"><i class="fa-solid fa-building me-2 text-primary"></i>CampusConnect</span>
+    </div>
+    <ul class="nav flex-column gap-1 flex-grow-1">
+      <li class="nav-item"><a href="dashboard.html" class="nav-link text-white"><i class="fa-solid fa-gauge me-2"></i>Dashboard</a></li>
+      <li class="nav-item"><a href="profile.html" class="nav-link text-white active"><i class="fa-solid fa-id-card me-2"></i>Profile</a></li>
+      <li class="nav-item"><a href="post-job.html" class="nav-link text-white"><i class="fa-solid fa-plus-circle me-2"></i>Post Job</a></li>
+      <li class="nav-item"><a href="applicants.html" class="nav-link text-white"><i class="fa-solid fa-users me-2"></i>Applicants</a></li>
+      <li class="nav-item"><a href="interviews.html" class="nav-link text-white"><i class="fa-solid fa-calendar-check me-2"></i>Interviews</a></li>
+    </ul>
+    <div>
+      <button class="btn btn-outline-danger w-100" id="logoutBtn"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="flex-grow-1 p-4 bg-light">
+    <h2 class="mb-4">Company Profile</h2>
+
+    <div class="row g-4">
+      <!-- Logo Section -->
+      <div class="col-md-4">
+        <div class="card shadow-sm border-0 text-center p-4">
+          <img id="logoPreview" src="https://via.placeholder.com/150?text=Logo" alt="Company Logo"
+               class="rounded-circle mx-auto mb-3" style="width:150px;height:150px;object-fit:cover;" />
+          <input type="file" id="logoInput" accept="image/*" class="d-none" />
+          <button class="btn btn-outline-primary" onclick="document.getElementById('logoInput').click()">
+            <i class="fa-solid fa-camera me-2"></i>Change Logo
+          </button>
+          <div id="logoStatus" class="mt-2 small text-muted"></div>
+        </div>
+      </div>
+
+      <!-- Profile Form -->
+      <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+            <form id="profileForm">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">Company Name <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="companyName" required />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">Industry</label>
+                  <input type="text" class="form-control" id="industry" />
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-semibold">Description</label>
+                  <textarea class="form-control" id="description" rows="4" placeholder="Describe your company..."></textarea>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">Website</label>
+                  <input type="url" class="form-control" id="website" placeholder="https://example.com" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">Contact Email</label>
+                  <input type="email" class="form-control" id="contactEmail" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">Contact Phone</label>
+                  <input type="tel" class="form-control" id="contactPhone" />
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-semibold">Location</label>
+                  <input type="text" class="form-control" id="location" placeholder="e.g. Bengaluru, India" />
+                </div>
+                <div class="col-12 d-flex gap-2 justify-content-end">
+                  <button type="submit" class="btn btn-primary px-4">
+                    <i class="fa-solid fa-save me-2"></i>Save Profile
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+  <div id="toast" class="toast align-items-center border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body" id="toastMsg"></div>
+      <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script>
+  requireAuth('COMPANY');
+
+  const toastEl = document.getElementById('toast');
+  const toastBS = new bootstrap.Toast(toastEl);
+
+  function showToast(msg, type='success') {
+    document.getElementById('toastMsg').textContent = msg;
+    toastEl.className = `toast align-items-center text-bg-${type} border-0`;
+    toastBS.show();
+  }
+
+  document.getElementById('logoutBtn').addEventListener('click', logout);
+
+  async function loadProfile() {
+    try {
+      const data = await api.get('/api/company/profile');
+      document.getElementById('companyName').value = data.companyName || '';
+      document.getElementById('description').value = data.description || '';
+      document.getElementById('website').value = data.website || '';
+      document.getElementById('contactEmail').value = data.contactEmail || '';
+      document.getElementById('contactPhone').value = data.contactPhone || '';
+      document.getElementById('location').value = data.location || '';
+      document.getElementById('industry').value = data.industry || '';
+      if (data.logoUrl) {
+        document.getElementById('logoPreview').src = data.logoUrl.startsWith('/') ? CONFIG.API_BASE + data.logoUrl : data.logoUrl;
+      }
+    } catch (err) {
+      showToast(err.message || 'Failed to load profile', 'danger');
+    }
+  }
+
+  document.getElementById('logoInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    document.getElementById('logoStatus').textContent = 'Uploading...';
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await api.upload('/api/company/profile/logo', fd);
+      if (res.logoUrl) {
+        document.getElementById('logoPreview').src = res.logoUrl.startsWith('/') ? CONFIG.API_BASE + res.logoUrl : res.logoUrl;
+      }
+      document.getElementById('logoStatus').textContent = 'Logo updated!';
+      showToast('Logo uploaded successfully');
+    } catch (err) {
+      document.getElementById('logoStatus').textContent = 'Upload failed';
+      showToast(err.message || 'Logo upload failed', 'danger');
+    }
+  });
+
+  document.getElementById('profileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      companyName: document.getElementById('companyName').value.trim(),
+      industry: document.getElementById('industry').value.trim(),
+      description: document.getElementById('description').value.trim(),
+      website: document.getElementById('website').value.trim(),
+      location: document.getElementById('location').value.trim(),
+      contactEmail: document.getElementById('contactEmail').value.trim(),
+      contactPhone: document.getElementById('contactPhone').value.trim()
+    };
+    try {
+      await api.put('/api/company/profile', payload);
+      showToast('Profile saved successfully!');
+    } catch (err) {
+      showToast(err.message || 'Failed to save profile', 'danger');
+    }
+  });
+
+  loadProfile();
+</script>
+</body>
+</html>

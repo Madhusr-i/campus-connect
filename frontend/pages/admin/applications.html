@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Applications – Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link href="../../assets/css/main.css" rel="stylesheet" />
+</head>
+<body>
+<nav class="sidebar d-flex flex-column p-3">
+  <a class="navbar-brand fw-bold fs-5 text-white mb-4 px-2" href="dashboard.html">
+    <i class="fa-solid fa-shield-halved me-2"></i>Admin Panel
+  </a>
+  <ul class="nav flex-column flex-grow-1 gap-1">
+    <li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="fa fa-chart-line me-2"></i>Dashboard</a></li>
+    <li class="nav-item"><a class="nav-link" href="users.html"><i class="fa fa-users me-2"></i>Users</a></li>
+    <li class="nav-item"><a class="nav-link" href="companies.html"><i class="fa fa-building me-2"></i>Companies</a></li>
+    <li class="nav-item"><a class="nav-link" href="jobs.html"><i class="fa fa-briefcase me-2"></i>Jobs</a></li>
+    <li class="nav-item"><a class="nav-link active" href="applications.html"><i class="fa fa-file-alt me-2"></i>Applications</a></li>
+    <li class="nav-item"><a class="nav-link" href="feedback.html"><i class="fa fa-comments me-2"></i>Feedback</a></li>
+  </ul>
+  <hr class="border-secondary" />
+  <a class="nav-link text-danger" href="#" id="logoutBtn"><i class="fa fa-sign-out-alt me-2"></i>Logout</a>
+</nav>
+
+<div class="main-content">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">All Applications</h4>
+    <select class="form-select form-select-sm" id="statusFilter" style="width:180px">
+      <option value="">All Statuses</option>
+      <option value="APPLIED">APPLIED</option>
+      <option value="SHORTLISTED">SHORTLISTED</option>
+      <option value="ACCEPTED">ACCEPTED</option>
+      <option value="REJECTED">REJECTED</option>
+      <option value="DECLINED">DECLINED</option>
+    </select>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th>
+            <th>Job</th>
+            <th>Company</th>
+            <th>Match</th>
+            <th>Status</th>
+            <th>Applied Date</th>
+          </tr>
+        </thead>
+        <tbody id="appsTable"><tr><td colspan="6" class="text-center py-4">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script>
+  requireAuth('ADMIN');
+  document.getElementById('logoutBtn').addEventListener('click', e => { e.preventDefault(); logout(); });
+  let appsCache = [];
+  const badgeColors = { APPLIED: 'primary', SHORTLISTED: 'warning', ACCEPTED: 'success', REJECTED: 'danger', DECLINED: 'secondary' };
+
+  async function loadApps() {
+    try {
+      const list = await api.get('/api/admin/applications');
+      appsCache = Array.isArray(list) ? list : [];
+      renderApps();
+    } catch (err) { showToast('error', 'Error', err.message); }
+  }
+
+  function renderApps() {
+    const st = document.getElementById('statusFilter').value;
+    const filtered = st ? appsCache.filter(a => a.status === st) : appsCache;
+    const tbody = document.getElementById('appsTable');
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No applications found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = filtered.map(a => `
+      <tr>
+        <td>#${a.id}</td>
+        <td class="fw-semibold">${a.jobTitle}</td>
+        <td>${a.companyName}</td>
+        <td><span class="badge bg-info text-dark">${a.matchPercentage}%</span></td>
+        <td><span class="badge bg-${badgeColors[a.status] || 'secondary'}">${a.status}</span></td>
+        <td>${a.appliedAt ? new Date(a.appliedAt).toLocaleDateString() : '—'}</td>
+      </tr>
+    `).join('');
+  }
+
+  document.getElementById('statusFilter').addEventListener('change', renderApps);
+  loadApps();
+</script>
+</body>
+</html>

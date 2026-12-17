@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard – CampusConnect</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link href="../../assets/css/main.css" rel="stylesheet" />
+</head>
+<body>
+<nav class="sidebar d-flex flex-column p-3">
+  <a class="navbar-brand fw-bold fs-5 text-white mb-4 px-2" href="dashboard.html">
+    <i class="fa-solid fa-shield-halved me-2"></i>Admin Panel
+  </a>
+  <ul class="nav flex-column flex-grow-1 gap-1">
+    <li class="nav-item"><a class="nav-link active" href="dashboard.html"><i class="fa fa-chart-line me-2"></i>Dashboard</a></li>
+    <li class="nav-item"><a class="nav-link" href="users.html"><i class="fa fa-users me-2"></i>Users</a></li>
+    <li class="nav-item"><a class="nav-link" href="companies.html"><i class="fa fa-building me-2"></i>Companies</a></li>
+    <li class="nav-item"><a class="nav-link" href="jobs.html"><i class="fa fa-briefcase me-2"></i>Jobs</a></li>
+    <li class="nav-item"><a class="nav-link" href="applications.html"><i class="fa fa-file-alt me-2"></i>Applications</a></li>
+    <li class="nav-item"><a class="nav-link" href="feedback.html"><i class="fa fa-comments me-2"></i>Feedback</a></li>
+  </ul>
+  <hr class="border-secondary" />
+  <a class="nav-link text-danger" href="#" id="logoutBtn"><i class="fa fa-sign-out-alt me-2"></i>Logout</a>
+</nav>
+
+<div class="main-content">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Placement Analytics</h4>
+    <div class="d-flex gap-2">
+      <a href="companies.html" class="btn btn-sm btn-outline-primary">Verify Companies</a>
+      <a href="jobs.html" class="btn btn-sm btn-outline-warning">Moderate Jobs</a>
+      <a href="feedback.html" class="btn btn-sm btn-outline-secondary">View Feedback</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm p-3">
+        <div class="text-muted small">Total Students</div>
+        <div class="fs-3 fw-bold text-primary" id="totalStudents">—</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm p-3">
+        <div class="text-muted small">Total Companies (Pending)</div>
+        <div class="fs-3 fw-bold text-info" id="totalCompanies">—</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm p-3">
+        <div class="text-muted small">Total Jobs (Pending)</div>
+        <div class="fs-3 fw-bold text-warning" id="totalJobs">—</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm p-3">
+        <div class="text-muted small">Total Placements</div>
+        <div class="fs-3 fw-bold text-success" id="totalPlacements">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm p-3">
+        <h6 class="fw-bold mb-3">Applications by Status</h6>
+        <canvas id="statusChart" height="140"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm p-3 h-100">
+        <h6 class="fw-bold mb-3">Quick Summary</h6>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between"><span>Verified Companies</span><strong id="verifiedCompanies">—</strong></li>
+          <li class="list-group-item d-flex justify-content-between"><span>Approved Jobs</span><strong id="approvedJobs">—</strong></li>
+          <li class="list-group-item d-flex justify-content-between"><span>Flagged Jobs</span><strong id="flaggedJobs" class="text-danger">—</strong></li>
+          <li class="list-group-item d-flex justify-content-between"><span>Total Applications</span><strong id="totalApplications">—</strong></li>
+          <li class="list-group-item d-flex justify-content-between"><span>Shortlisted Applications</span><strong id="shortlistedApps">—</strong></li>
+          <li class="list-group-item d-flex justify-content-between"><span>Open Feedback Tickets</span><strong id="openFeedback">—</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script>
+  requireAuth('ADMIN');
+  document.getElementById('logoutBtn').addEventListener('click', e => { e.preventDefault(); logout(); });
+
+  async function loadAnalytics() {
+    try {
+      const a = await api.get('/api/admin/analytics');
+      document.getElementById('totalStudents').textContent = a.totalStudents ?? 0;
+      document.getElementById('totalCompanies').textContent = `${a.totalCompanies ?? 0} (${a.pendingCompanies ?? 0})`;
+      document.getElementById('totalJobs').textContent = `${a.totalJobs ?? 0} (${a.pendingJobs ?? 0})`;
+      document.getElementById('totalPlacements').textContent = a.totalPlacements ?? 0;
+      document.getElementById('verifiedCompanies').textContent = a.verifiedCompanies ?? 0;
+      document.getElementById('approvedJobs').textContent = a.approvedJobs ?? 0;
+      document.getElementById('flaggedJobs').textContent = a.flaggedJobs ?? 0;
+      document.getElementById('totalApplications').textContent = a.totalApplications ?? 0;
+      document.getElementById('shortlistedApps').textContent = a.shortlistedApplications ?? 0;
+      document.getElementById('openFeedback').textContent = a.openFeedbackCount ?? 0;
+
+      const byStatus = a.applicationsByStatus || {};
+      const labels = Object.keys(byStatus);
+      const values = Object.values(byStatus);
+      new Chart(document.getElementById('statusChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Applications',
+            data: values,
+            backgroundColor: ['#4f46e5', '#f59e0b', '#10b981', '#ef4444', '#6b7280']
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+    } catch (err) {
+      showToast('error', 'Error', err.message);
+    }
+  }
+  loadAnalytics();
+</script>
+</body>
+</html>

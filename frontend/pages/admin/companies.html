@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify Companies – Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link href="../../assets/css/main.css" rel="stylesheet" />
+</head>
+<body>
+<nav class="sidebar d-flex flex-column p-3">
+  <a class="navbar-brand fw-bold fs-5 text-white mb-4 px-2" href="dashboard.html">
+    <i class="fa-solid fa-shield-halved me-2"></i>Admin Panel
+  </a>
+  <ul class="nav flex-column flex-grow-1 gap-1">
+    <li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="fa fa-chart-line me-2"></i>Dashboard</a></li>
+    <li class="nav-item"><a class="nav-link" href="users.html"><i class="fa fa-users me-2"></i>Users</a></li>
+    <li class="nav-item"><a class="nav-link active" href="companies.html"><i class="fa fa-building me-2"></i>Companies</a></li>
+    <li class="nav-item"><a class="nav-link" href="jobs.html"><i class="fa fa-briefcase me-2"></i>Jobs</a></li>
+    <li class="nav-item"><a class="nav-link" href="applications.html"><i class="fa fa-file-alt me-2"></i>Applications</a></li>
+    <li class="nav-item"><a class="nav-link" href="feedback.html"><i class="fa fa-comments me-2"></i>Feedback</a></li>
+  </ul>
+  <hr class="border-secondary" />
+  <a class="nav-link text-danger" href="#" id="logoutBtn"><i class="fa fa-sign-out-alt me-2"></i>Logout</a>
+</nav>
+
+<div class="main-content">
+  <h4 class="fw-bold mb-3">Company Verifications</h4>
+  <ul class="nav nav-tabs mb-3" id="statusTabs">
+    <li class="nav-item"><button class="nav-link active" data-status="PENDING">Pending</button></li>
+    <li class="nav-item"><button class="nav-link" data-status="VERIFIED">Verified</button></li>
+    <li class="nav-item"><button class="nav-link" data-status="REJECTED">Rejected</button></li>
+    <li class="nav-item"><button class="nav-link" data-status="">All</button></li>
+  </ul>
+
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Company</th>
+            <th>Industry</th>
+            <th>Contact Email</th>
+            <th>Location</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="companiesTable"><tr><td colspan="6" class="text-center py-4">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Reject Company</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <input type="hidden" id="rejectCompanyId" />
+        <label class="form-label">Rejection Reason</label>
+        <textarea class="form-control" id="rejectNotes" rows="3"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-danger" id="confirmRejectBtn">Reject</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script>
+  requireAuth('ADMIN');
+  document.getElementById('logoutBtn').addEventListener('click', e => { e.preventDefault(); logout(); });
+  let companiesCache = [];
+  let currentTab = 'PENDING';
+  const rejectModal = new bootstrap.Modal(document.getElementById('rejectModal'));
+
+  document.querySelectorAll('#statusTabs .nav-link').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#statusTabs .nav-link').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentTab = btn.dataset.status;
+      renderCompanies();
+    });
+  });
+
+  async function loadCompanies() {
+    try {
+      const list = await api.get('/api/admin/companies');
+      companiesCache = Array.isArray(list) ? list : [];
+      renderCompanies();
+    } catch (err) { showToast('error', 'Error', err.message); }
+  }
+
+  function renderCompanies() {
+    const filtered = currentTab ? companiesCache.filter(c => c.verificationStatus === currentTab) : companiesCache;
+    const tbody = document.getElementById('companiesTable');
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No companies in this category.</td></tr>';
+      return;
+    }
+    const badge = { PENDING: 'warning text-dark', VERIFIED: 'success', REJECTED: 'danger' };
+    tbody.innerHTML = filtered.map(c => `
+      <tr>
+        <td class="fw-semibold">${c.companyName}</td>
+        <td>${c.industry || '—'}</td>
+        <td>${c.contactEmail || '—'}</td>
+        <td>${c.location || '—'}</td>
+        <td><span class="badge bg-${badge[c.verificationStatus] || 'secondary'}">${c.verificationStatus}</span></td>
+        <td>
+          <button class="btn btn-sm btn-success me-1" onclick="verifyCompany(${c.id}, 'VERIFIED', 'Verified by admin')">Verify</button>
+          <button class="btn btn-sm btn-outline-danger" onclick="openReject(${c.id})">Reject</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  async function verifyCompany(id, status, notes) {
+    try {
+      await api.patch(`/api/admin/companies/${id}/verify`, { status, notes });
+      showToast('success', 'Updated', `Company marked ${status}`);
+      loadCompanies();
+    } catch (err) { showToast('error', 'Error', err.message); }
+  }
+
+  function openReject(id) {
+    document.getElementById('rejectCompanyId').value = id;
+    document.getElementById('rejectNotes').value = '';
+    rejectModal.show();
+  }
+
+  document.getElementById('confirmRejectBtn').addEventListener('click', () => {
+    const id = document.getElementById('rejectCompanyId').value;
+    const notes = document.getElementById('rejectNotes').value.trim();
+    rejectModal.hide();
+    verifyCompany(id, 'REJECTED', notes || 'Rejected by admin');
+  });
+
+  loadCompanies();
+</script>
+</body>
+</html>

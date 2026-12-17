@@ -1,0 +1,73 @@
+# ==========================================
+# CampusConnect - Git Ignore
+# ==========================================
+
+# Java / Maven build artifacts
+backend/target/
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Local configuration containing passwords or secrets
+application-local.yml
+application-local.yaml
+application-local.properties
+application-secrets.yml
+application-secrets.yaml
+application-secrets.properties
+
+# Uploaded private user files
+uploads/
+backend/uploads/
+frontend/uploads/
+
+# Logs
+logs/
+*.log
+*.log.*
+backend/startup-log.txt
+backend/startup-error.txt
+hs_err_pid*
+
+# IDE settings
+.idea/
+*.iml
+.vscode/settings.json
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Node.js dependencies
+node_modules/
+frontend/node_modules/
+
+# Frontend build output
+frontend/dist/
+frontend/build/
+
+# Generated runtime environment configuration
+frontend/assets/js/env.js
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+
+# Test reports and coverage
+coverage/
+.nyc_output/
+backend/coverage/
+
+# Keep example environment configuration
+!.env.example
